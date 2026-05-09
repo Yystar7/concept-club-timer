@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Concept Club - 锦标赛计时器</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+
+        :root {
+            --neon-red: #ff3131;
+            --neon-orange: #ff914d;
+            --neon-yellow: #ffde59;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+            background-image: radial-gradient(circle at 50% 50%, rgba(255, 49, 49, 0.05) 0%, transparent 70%),
+                              url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l5 20h20l-15 12 5 23-15-15-15 15 5-23-15-12h20z' fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .concept-logo {
+            font-family: 'Orbitron', cursive;
+            background: linear-gradient(to bottom, #ff3131 0%, #ffde59 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 5px rgba(255, 49, 49, 0.5));
+            text-transform: uppercase;
+            font-weight: 900;
+            font-style: italic;
+        }
+
+        .club-text {
+            color: white;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+
+        .neon-border {
+            border: 2px solid var(--neon-orange);
+            box-shadow: 0 0 15px rgba(255, 145, 77, 0.3), inset 0 0 15px rgba(255, 145, 77, 0.2);
+        }
+
+        .neon-text-red {
+            color: var(--neon-red);
+            text-shadow: 0 0 10px rgba(255, 49, 49, 0.8);
+        }
+
+        .neon-text-yellow {
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 222, 89, 0.8);
+        }
+
+        .timer-glow {
+            text-shadow: 0 0 30px rgba(255, 222, 89, 0.6);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-neon {
+            transition: all 0.3s ease;
+        }
+
+        .btn-neon:hover {
+            box-shadow: 0 0 20px rgba(255, 145, 77, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .animate-pulse-red {
+            animation: pulse-red 2s infinite;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col p-6 select-none">
+<!-- Top Header -->
+<header class="flex justify-between items-center mb-4 px-4">
+<div class="flex items-center gap-6">
+<a class="relative group" href="index.html">
+<h1 class="text-6xl concept-logo leading-none">Concept</h1>
+<span class="absolute -bottom-4 right-0 text-3xl club-text font-bold italic">Club</span>
+</a>
+<div class="flex gap-2 ml-12">
+<iconify-icon class="text-white text-5xl opacity-80 rotate-[-15deg]" icon="mdi:cards-spade"></iconify-icon>
+<iconify-icon class="text-red-500 text-5xl opacity-90 rotate-[10deg] -ml-4" icon="mdi:cards-diamond"></iconify-icon>
+</div>
+</div>
+<div class="text-right">
+<h2 class="text-2xl font-bold tracking-widest text-gray-400">3.8 日常挑战赛</h2>
+<div class="text-xl font-orbitron text-orange-400 opacity-80" id="real-time">19:19:19</div>
+</div>
+</header>
+<!-- Main Dashboard -->
+<main class="flex-1 grid grid-cols-12 gap-6 overflow-hidden">
+<!-- Left Stats -->
+<div class="col-span-3 flex flex-col gap-4">
+<div class="glass-card rounded-2xl p-6 flex-1 flex flex-col justify-center border-l-4 border-l-orange-500">
+<p class="text-gray-400 text-lg mb-1">剩余人数 PLAYER LEFT</p>
+<h3 class="text-6xl font-orbitron font-bold neon-text-yellow">70</h3>
+</div>
+<div class="glass-card rounded-2xl p-6 flex-1 flex flex-col justify-center border-l-4 border-l-red-500">
+<p class="text-gray-400 text-lg mb-1">参赛人次 ENTRANTS</p>
+<h3 class="text-5xl font-orbitron font-bold">70 <span class="text-2xl text-gray-500">/ 120</span></h3>
+</div>
+<div class="glass-card rounded-2xl p-6 flex-1 flex flex-col justify-center border-l-4 border-l-yellow-500">
+<p class="text-gray-400 text-lg mb-1 text-red-400 uppercase">奖励人数 PRIZE PLAYER</p>
+<h3 class="text-6xl font-orbitron font-bold">0</h3>
+</div>
+</div>
+<!-- Center Timer Area -->
+<div class="col-span-6 flex flex-col gap-6">
+<div class="glass-card rounded-3xl p-8 flex flex-col items-center justify-center relative overflow-hidden h-[380px] neon-border">
+<div class="absolute top-4 left-4 bg-orange-600 px-4 py-1 rounded-full text-sm font-bold uppercase tracking-widest">级别 LEVEL <span id="current-level-display">1</span></div>
+<div class="text-[180px] font-orbitron font-black leading-none timer-glow neon-text-yellow italic" id="timer-display">
+                    12:00
+                </div>
+<div class="w-full grid grid-cols-2 gap-8 mt-4 border-t border-white/10 pt-6">
+<div class="text-center">
+<p class="text-gray-400 text-sm tracking-widest uppercase mb-1">当前盲注 BLINDS</p>
+<p class="text-4xl font-orbitron font-bold" id="blind-main">100 / 200</p>
+<p class="text-xl font-orbitron text-red-500" id="ante-main">前注 0</p>
+</div>
+<div class="text-center opacity-60">
+<p class="text-gray-400 text-sm tracking-widest uppercase mb-1">下一级别 NEXT LEVEL</p>
+<p class="text-3xl font-orbitron font-bold" id="blind-next">200 / 400</p>
+<p class="text-lg font-orbitron" id="ante-next">前注 400</p>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-4">
+<div class="glass-card rounded-2xl p-4 text-center">
+<p class="text-gray-500 text-xs mb-1 uppercase tracking-tighter">平均记分牌 AVG CHIPS</p>
+<p class="text-2xl font-orbitron font-bold text-white">52,071</p>
+</div>
+<div class="glass-card rounded-2xl p-4 text-center">
+<p class="text-gray-500 text-xs mb-1 uppercase tracking-tighter">总记分牌 TOTAL CHIPS</p>
+<p class="text-2xl font-orbitron font-bold text-white">3,645,000</p>
+</div>
+<div class="glass-card rounded-2xl p-4 text-center border-b-2 border-b-orange-500">
+<p class="text-gray-500 text-xs mb-1 uppercase tracking-tighter">下个休息时间 NEXT BREAK</p>
+<p class="text-2xl font-orbitron font-bold text-orange-400 animate-pulse-red" id="next-break-display">02:00:41</p>
+</div>
+</div>
+</div>
+<!-- Right Structure -->
+<div class="col-span-3 glass-card rounded-3xl p-6 flex flex-col border-r-4 border-r-yellow-500 overflow-hidden">
+<div class="flex items-center gap-2 mb-4 border-b border-white/10 pb-4">
+<iconify-icon class="text-yellow-500 text-2xl" icon="material-symbols:list-alt"></iconify-icon>
+<h3 class="text-xl font-bold uppercase tracking-widest">盲注结构表</h3>
+</div>
+<div class="flex-1 overflow-y-auto scroll-hide">
+<table class="w-full text-left text-sm font-orbitron">
+<tbody class="divide-y divide-white/5" id="structure-body"></tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- Controls -->
+<footer class="mt-6 flex justify-between items-center px-4 bg-white/5 rounded-2xl p-4 border border-white/10">
+<div class="flex gap-3">
+<button class="btn-neon bg-orange-600 hover:bg-orange-500 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2" id="play-pause-btn" onclick="toggleTimer()">
+<iconify-icon class="text-2xl" icon="mdi:play" id="play-icon"></iconify-icon>
+<span>开始 START</span>
+</button>
+<button class="btn-neon bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-xl font-bold" onclick="resetTimer()">重置 RESET</button>
+<button class="btn-neon bg-yellow-600 hover:bg-yellow-500 text-white px-6 py-3 rounded-xl font-bold" onclick="nextLevel()">下一级 NEXT</button>
+</div>
+<div class="flex gap-3">
+<button class="bg-white/10 hover:bg-white/20 text-white w-12 h-12 rounded-xl flex items-center justify-center font-bold" onclick="adjustTime(60)">+1m</button>
+<button class="bg-white/10 hover:bg-white/20 text-white w-12 h-12 rounded-xl flex items-center justify-center font-bold" onclick="adjustTime(-60)">-1m</button>
+</div>
+<div class="flex items-center gap-6">
+<a class="text-gray-500 hover:text-white transition-colors uppercase text-xs font-bold tracking-widest" href="index.html">返回大厅 LOBBY</a>
+<button class="text-white/40 hover:text-white" onclick="toggleFullScreen()">
+<iconify-icon class="text-3xl" icon="mdi:fullscreen"></iconify-icon>
+</button>
+</div>
+</footer>
+<script>
+        const structure = [
+            { lv: 1, sb: 100, bb: 200, ante: 0, time: 12 },
+            { lv: 2, sb: 200, bb: 400, ante: 400, time: 12 },
+            { lv: 3, sb: 300, bb: 600, ante: 600, time: 12 },
+            { lv: 4, sb: 500, bb: 1000, ante: 1000, time: 12 },
+            { lv: 5, sb: 800, bb: 1600, ante: 1600, time: 12 },
+            { lv: 6, sb: 1000, bb: 2000, ante: 2000, time: 12 },
+            { lv: 7, sb: 1500, bb: 3000, ante: 3000, time: 12 },
+            { lv: 8, sb: 3000, bb: 6000, ante: 6000, time: 12 },
+            { lv: 9, sb: 4000, bb: 8000, ante: 8000, time: 12 },
+            { lv: 10, sb: 6000, bb: 12000, ante: 12000, time: 12 },
+            { lv: 11, sb: 8000, bb: 16000, ante: 16000, time: 12 },
+            { lv: 12, sb: 16000, bb: 32000, ante: 32000, time: 12 },
+            { lv: 13, sb: 32000, bb: 64000, ante: 64000, time: 12 },
+            { lv: 14, sb: 64000, bb: 128000, ante: 128000, time: 12 }
+        ];
+
+        let currentLevelIndex = 0;
+        let timeLeft = structure[0].time * 60;
+        let isRunning = false;
+        let timerId = null;
+
+        function initTable() {
+            const body = document.getElementById('structure-body');
+            body.innerHTML = structure.map((item, index) => `
+                <tr id="row-${index}" class="transition-colors ${index === 0 ? 'bg-orange-500/20 text-white' : 'text-gray-500'}">
+                    <td class="py-3 pl-2">${item.lv}</td>
+                    <td class="py-3 text-center">${item.sb}/${item.bb}</td>
+                    <td class="py-3 text-right pr-2">(${item.ante})</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            const cur = structure[currentLevelIndex];
+            const next = structure[currentLevelIndex + 1] || cur;
+            document.getElementById('current-level-display').textContent = cur.lv;
+            document.getElementById('blind-main').textContent = `${cur.sb.toLocaleString()} / ${cur.bb.toLocaleString()}`;
+            document.getElementById('ante-main').textContent = `前注 ${cur.ante.toLocaleString()}`;
+            document.getElementById('blind-next').textContent = `${next.sb.toLocaleString()} / ${next.bb.toLocaleString()}`;
+            document.getElementById('ante-next').textContent = `前注 ${next.ante.toLocaleString()}`;
+
+            structure.forEach((_, i) => {
+                const row = document.getElementById(`row-${i}`);
+                if(i === currentLevelIndex) { row.className = 'bg-orange-500/30 text-white font-bold border-l-2 border-orange-500'; row.scrollIntoView({block: 'center'}); }
+                else if (i < currentLevelIndex) { row.className = 'text-gray-700 opacity-40 line-through'; }
+                else { row.className = 'text-gray-500'; }
+            });
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                document.getElementById('play-icon').setAttribute('icon', 'mdi:play');
+                document.getElementById('play-pause-btn').querySelector('span').textContent = '开始 START';
+            } else {
+                timerId = setInterval(() => { if (timeLeft > 0) { timeLeft--; updateDisplay(); } else { nextLevel(); } }, 1000);
+                document.getElementById('play-icon').setAttribute('icon', 'mdi:pause');
+                document.getElementById('play-pause-btn').querySelector('span').textContent = '暂停 PAUSE';
+            }
+            isRunning = !isRunning;
+        }
+
+        function resetTimer() { clearInterval(timerId); isRunning = false; timeLeft = structure[currentLevelIndex].time * 60; updateDisplay(); }
+        function nextLevel() { if (currentLevelIndex < structure.length - 1) { currentLevelIndex++; timeLeft = structure[currentLevelIndex].time * 60; updateDisplay(); } }
+        function adjustTime(delta) { timeLeft = Math.max(0, timeLeft + delta); updateDisplay(); }
+        function updateRealTime() { document.getElementById('real-time').textContent = new Date().toTimeString().split(' ')[0]; }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        initTable(); updateDisplay(); setInterval(updateRealTime, 1000);
+        window.addEventListener('keydown', (e) => { if (e.code === 'Space') toggleTimer(); if (e.code === 'ArrowRight') nextLevel(); if (e.code === 'KeyF') toggleFullScreen(); });
+    </script>
+</body>
+</html>

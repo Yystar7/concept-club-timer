@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Concept Club - 盲注结构详情</title>
+<script src="https://modao.cc/agent-py/static/source/js/tailwindcss.js"></script>
+<script src="https://modao.cc/agent-py/static/source/js/iconify-icon.min.js"></script>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .concept-gradient {
+            background: linear-gradient(to right, #ff3131, #ffde59);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .neon-row:hover {
+            background: rgba(255, 145, 77, 0.1);
+            box-shadow: inset 4px 0 0 #ff914d;
+        }
+    </style>
+</head>
+<body class="p-10 flex flex-col h-screen">
+<header class="flex justify-between items-end mb-10">
+<div>
+<h1 class="text-5xl font-orbitron font-black concept-gradient italic italic">CONCEPT CLUB</h1>
+<p class="text-xl text-gray-500 tracking-[0.3em] uppercase mt-2">MTT 盲注结构概览表</p>
+</div>
+<div class="flex gap-4">
+<a class="px-6 py-2 border border-white/20 rounded-full hover:bg-white/10 transition-colors" href="index.html">返回首页</a>
+<a class="px-6 py-2 bg-orange-600 rounded-full hover:bg-orange-500 transition-colors font-bold" href="timer.html">进入计时器</a>
+</div>
+</header>
+<main class="flex-1 overflow-hidden glass-card rounded-3xl border border-white/10 flex flex-col">
+<div class="grid grid-cols-5 bg-white/5 py-6 px-10 text-gray-400 font-bold uppercase tracking-widest text-sm">
+<div>级别 LEVEL</div>
+<div class="text-center">小盲 SMALL BLIND</div>
+<div class="text-center">大盲 BIG BLIND</div>
+<div class="text-center">前注 ANTE</div>
+<div class="text-right">时长 DURATION</div>
+</div>
+<div class="flex-1 overflow-y-auto px-10">
+<div class="divide-y divide-white/5" id="structure-list">
+<!-- JS Auto Fill -->
+</div>
+</div>
+</main>
+<footer class="mt-8 grid grid-cols-4 gap-6">
+<div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+<h4 class="text-gray-500 text-xs mb-2 uppercase">总时长 (不计休息)</h4>
+<p class="text-2xl font-orbitron">168 MINS</p>
+</div>
+<div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+<h4 class="text-gray-500 text-xs mb-2 uppercase">休息间隔</h4>
+<p class="text-2xl font-orbitron">每 6 级别 / 15 MINS</p>
+</div>
+<div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+<h4 class="text-gray-500 text-xs mb-2 uppercase">起始筹码</h4>
+<p class="text-2xl font-orbitron">25,000</p>
+</div>
+<div class="bg-white/5 p-6 rounded-2xl border border-white/5">
+<h4 class="text-gray-500 text-xs mb-2 uppercase">截止注册</h4>
+<p class="text-2xl font-orbitron">LEVEL 9</p>
+</div>
+</footer>
+<script>
+        const data = [
+            { lv: 1, sb: 100, bb: 200, ante: 0, time: 12 },
+            { lv: 2, sb: 200, bb: 400, ante: 400, time: 12 },
+            { lv: 3, sb: 300, bb: 600, ante: 600, time: 12 },
+            { lv: 4, sb: 500, bb: 1000, ante: 1000, time: 12 },
+            { lv: 5, sb: 800, bb: 1600, ante: 1600, time: 12 },
+            { lv: 6, sb: 1000, bb: 2000, ante: 2000, time: 12 },
+            { lv: 7, sb: 1500, bb: 3000, ante: 3000, time: 12 },
+            { lv: 8, sb: 3000, bb: 6000, ante: 6000, time: 12 },
+            { lv: 9, sb: 4000, bb: 8000, ante: 8000, time: 12 },
+            { lv: 10, sb: 6000, bb: 12000, ante: 12000, time: 12 },
+            { lv: 11, sb: 8000, bb: 16000, ante: 16000, time: 12 },
+            { lv: 12, sb: 16000, bb: 32000, ante: 32000, time: 12 },
+            { lv: 13, sb: 32000, bb: 64000, ante: 64000, time: 12 },
+            { lv: 14, sb: 64000, bb: 128000, ante: 128000, time: 12 }
+        ];
+
+        const list = document.getElementById('structure-list');
+        list.innerHTML = data.map(item => `
+            <div class="grid grid-cols-5 py-5 text-xl font-orbitron neon-row transition-all">
+                <div class="text-orange-400 font-bold">${item.lv.toString().padStart(2, '0')}</div>
+                <div class="text-center">${item.sb.toLocaleString()}</div>
+                <div class="text-center">${item.bb.toLocaleString()}</div>
+                <div class="text-center text-red-500">${item.ante.toLocaleString()}</div>
+                <div class="text-right text-gray-500">${item.time}m</div>
+            </div>
+        `).join('');
+    </script>
+</body>
+</html>
